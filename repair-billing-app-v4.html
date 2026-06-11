@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>修理代金請求アプリ v4</title>
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    background: #0f1115;
+    color: #f5f5f5;
+    padding: 16px;
+  }
+
+  .app {
+    max-width: 560px;
+    margin: 0 auto;
+    background: #181b22;
+    border: 1px solid #2a2f3a;
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 24px;
+    margin: 4px 0 6px;
+    letter-spacing: 0.04em;
+  }
+
+  .note {
+    text-align: center;
+    color: #b8c0cc;
+    font-size: 13px;
+    margin-bottom: 18px;
+  }
+
+  .section {
+    background: #222733;
+    border: 1px solid #333a4a;
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+
+  .section-title {
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 10px;
+    color: #ffd166;
+  }
+
+  .button-grid {
+    display: grid;
+    gap: 8px;
+  }
+
+  .grid-2 { grid-template-columns: repeat(2, 1fr); }
+  .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  .grid-5 { grid-template-columns: repeat(5, 1fr); }
+
+  button {
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 800;
+    color: #fff;
+    transition: transform 0.05s ease, opacity 0.2s ease;
+    user-select: none;
+  }
+
+  button:active {
+    transform: scale(0.97);
+  }
+
+  .add-btn {
+    min-height: 54px;
+    font-size: 16px;
+    background: #2777ff;
+  }
+
+  .full-btn {
+    background: #7b61ff;
+  }
+
+  .dispatch-btn {
+    background: #ff8c1a;
+  }
+
+  .color-btn {
+    background: #16a085;
+  }
+
+  .summary {
+    margin-top: 18px;
+    background: #10131a;
+    border: 1px solid #333a4a;
+    border-radius: 16px;
+    padding: 16px;
+  }
+
+  .summary-title {
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 10px;
+  }
+
+  #preview {
+    min-height: 100px;
+    white-space: pre-wrap;
+    color: #e8edf5;
+    line-height: 1.7;
+    background: #171b24;
+    border-radius: 12px;
+    padding: 12px;
+    border: 1px solid #2b3240;
+  }
+
+  .total-label {
+    margin-top: 14px;
+    text-align: center;
+    color: #b8c0cc;
+    font-weight: 700;
+  }
+
+  .total {
+    text-align: center;
+    font-size: 38px;
+    font-weight: 900;
+    color: #ffd166;
+    margin-top: 4px;
+  }
+
+  .reset {
+    width: 100%;
+    background: #c0392b;
+    padding: 16px;
+    font-size: 18px;
+    margin-top: 14px;
+  }
+
+  .undo {
+    width: 100%;
+    background: #5c6472;
+    padding: 14px;
+    font-size: 16px;
+    margin-top: 10px;
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    background: #000;
+    color: #fff;
+    border: 1px solid #444;
+    border-radius: 999px;
+    padding: 10px 16px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+    font-weight: 700;
+  }
+
+  .toast.show { opacity: 1; }
+
+  @media (min-width: 560px) {
+    body { padding: 28px; }
+    .grid-4 { grid-template-columns: repeat(4, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <h1>修理代金請求アプリ</h1>
+  <div class="note">ボタンを押した分だけ請求に追加されます</div>
+
+  <div class="section">
+    <div class="section-title">修理</div>
+    <div class="button-grid grid-2">
+      <button class="add-btn" onclick="addItem('30万修理 ×1', 300000)">30万 ×1</button>
+      <button class="add-btn" onclick="addItem('30万修理 ×2', 600000)">30万 ×2</button>
+    </div>
+    <div style="height:8px;"></div>
+    <div class="button-grid grid-5">
+      <button class="add-btn" onclick="addItem('10万修理 ×1', 100000)">10万 ×1</button>
+      <button class="add-btn" onclick="addItem('10万修理 ×2', 200000)">10万 ×2</button>
+      <button class="add-btn" onclick="addItem('10万修理 ×3', 300000)">10万 ×3</button>
+      <button class="add-btn" onclick="addItem('10万修理 ×4', 400000)">10万 ×4</button>
+      <button class="add-btn" onclick="addItem('10万修理 ×5', 500000)">10万 ×5</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">全修理・出張</div>
+    <div class="button-grid grid-2">
+      <button class="add-btn full-btn" onclick="addItem('全修理 ×1', 1300000)">全修理</button>
+      <button class="add-btn dispatch-btn" onclick="addItem('出張修理 ×1', 1500000)">出張修理</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">色替え</div>
+    <div class="button-grid grid-4">
+      <button class="add-btn color-btn" onclick="addItem('色替え 1箇所', 100000)">1箇所</button>
+      <button class="add-btn color-btn" onclick="addItem('色替え 2箇所', 200000)">2箇所</button>
+      <button class="add-btn color-btn" onclick="addItem('色替え 3箇所', 300000)">3箇所</button>
+      <button class="add-btn color-btn" onclick="addItem('色替え 4箇所', 400000)">4箇所</button>
+    </div>
+  </div>
+
+  <div class="summary">
+    <div class="summary-title">請求内容</div>
+    <div id="preview">まだ請求内容はありません</div>
+
+    <div class="total-label">合計請求額</div>
+    <div class="total" id="total">0円</div>
+
+    <button class="undo" onclick="undoLast()">ひとつ戻す</button>
+    <button class="reset" onclick="resetAll()">全リセット</button>
+  </div>
+</div>
+
+<div class="toast" id="toast">追加しました</div>
+
+<script>
+let items = [];
+
+function yen(num) {
+  return num.toLocaleString() + "円";
+}
+
+function addItem(label, price) {
+  items.push({ label, price });
+  update();
+  showToast(label + " 追加");
+}
+
+function undoLast() {
+  if (items.length === 0) {
+    showToast("戻す内容がありません");
+    return;
+  }
+
+  const removed = items.pop();
+  update();
+  showToast(removed.label + " を戻しました");
+}
+
+function resetAll() {
+  items = [];
+  update();
+  showToast("全リセットしました");
+}
+
+function calcTotal() {
+  return items.reduce((sum, item) => sum + item.price, 0);
+}
+
+function summarizeItems() {
+  const map = new Map();
+
+  items.forEach(item => {
+    if (!map.has(item.label)) {
+      map.set(item.label, { count: 0, total: 0 });
+    }
+    const current = map.get(item.label);
+    current.count += 1;
+    current.total += item.price;
+  });
+
+  const lines = [];
+
+  map.forEach((value, label) => {
+    if (value.count === 1) {
+      lines.push(`${label}　${yen(value.total)}`);
+    } else {
+      lines.push(`${label} ×${value.count}回　${yen(value.total)}`);
+    }
+  });
+
+  return lines;
+}
+
+function update() {
+  const preview = document.getElementById("preview");
+  const total = document.getElementById("total");
+
+  if (items.length === 0) {
+    preview.textContent = "まだ請求内容はありません";
+    total.textContent = "0円";
+    return;
+  }
+
+  preview.textContent = summarizeItems().join("\n");
+  total.textContent = yen(calcTotal());
+}
+
+function showToast(message) {
+  const toast = document.getElementById("toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+  setTimeout(() => {
+    toast.classList.remove("show");
+  }, 1200);
+}
+
+update();
+</script>
+
+</body>
+</html>
